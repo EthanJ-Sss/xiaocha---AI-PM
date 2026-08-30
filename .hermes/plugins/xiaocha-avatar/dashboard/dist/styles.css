@@ -1,0 +1,467 @@
+/* Xiaocha Avatar Plugin — Desktop Pet Styles */
+
+/* ── Layout ── */
+
+.xiaocha-container {
+  display: flex;
+  height: calc(100vh - 60px);
+  gap: 0;
+  overflow: hidden;
+}
+
+/* ── Avatar Panel ── */
+
+.xiaocha-avatar-panel {
+  flex: 0 0 40%;
+  position: relative;
+  background: linear-gradient(135deg, #1a2e1a 0%, #16321e 50%, #0f3a28 100%);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.xiaocha-name-label {
+  font-size: 16px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+  font-family: monospace;
+  letter-spacing: 2px;
+}
+
+/* ── Status Badge ── */
+
+.xiaocha-status-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-family: monospace;
+  z-index: 10;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.xiaocha-status-badge.idle {
+  background: rgba(74, 222, 128, 0.15);
+  color: #4ade80;
+}
+
+.xiaocha-status-badge.thinking {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fbbf24;
+}
+
+.xiaocha-status-badge.speaking {
+  background: rgba(147, 130, 255, 0.15);
+  color: #9382ff;
+}
+
+.xiaocha-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.xiaocha-status-badge.thinking .xiaocha-status-dot,
+.xiaocha-status-badge.speaking .xiaocha-status-dot {
+  animation: xiaocha-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes xiaocha-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ── Character ── */
+
+.xiaocha-character {
+  width: 220px;
+  height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.xiaocha-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 4px 20px rgba(126, 203, 90, 0.2));
+}
+
+/* ── Idle Animations ── */
+
+.xiaocha-idle {
+  animation: xiaocha-float 3s ease-in-out infinite;
+}
+
+@keyframes xiaocha-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* Blink: hide eyes momentarily */
+.xiaocha-blink-left,
+.xiaocha-blink-right {
+  opacity: 0;
+}
+
+.xiaocha-idle .xiaocha-blink-left,
+.xiaocha-idle .xiaocha-blink-right {
+  animation: xiaocha-blink 4s ease-in-out infinite;
+}
+
+@keyframes xiaocha-blink {
+  0%, 90%, 100% { opacity: 0; }
+  93%, 97% { opacity: 1; }
+}
+
+/* Mouth: smile visible, open hidden */
+.xiaocha-mouth-open {
+  opacity: 0;
+}
+
+.xiaocha-mouth-smile {
+  opacity: 1;
+}
+
+/* Think indicators hidden */
+.xiaocha-think-indicators {
+  opacity: 0;
+}
+
+/* Tail idle sway */
+.xiaocha-idle .xiaocha-tail-left {
+  animation: xiaocha-tail-sway-left 4s ease-in-out infinite;
+  transform-origin: 35px 85px;
+}
+
+.xiaocha-idle .xiaocha-tail-right {
+  animation: xiaocha-tail-sway-right 4s ease-in-out infinite 0.5s;
+  transform-origin: 165px 85px;
+}
+
+@keyframes xiaocha-tail-sway-left {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(3deg); }
+}
+
+@keyframes xiaocha-tail-sway-right {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-3deg); }
+}
+
+/* ── Thinking Animations ── */
+
+.xiaocha-thinking {
+  animation: xiaocha-think-tilt 2s ease-in-out infinite;
+}
+
+@keyframes xiaocha-think-tilt {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-4px) rotate(-3deg); }
+  70% { transform: translateY(-2px) rotate(2deg); }
+}
+
+/* Show thinking indicators */
+.xiaocha-thinking .xiaocha-think-indicators {
+  opacity: 1;
+  animation: xiaocha-think-pop 1.5s ease-in-out infinite;
+}
+
+@keyframes xiaocha-think-pop {
+  0%, 100% { opacity: 0.6; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-5px); }
+}
+
+/* Thinking eyes — slightly squinted */
+.xiaocha-thinking .xiaocha-eye-left,
+.xiaocha-thinking .xiaocha-eye-right {
+  ry: 8;
+  transition: all 0.3s ease;
+}
+
+/* Thinking blink off */
+.xiaocha-thinking .xiaocha-blink-left,
+.xiaocha-thinking .xiaocha-blink-right {
+  animation: none;
+  opacity: 0;
+}
+
+/* Thinking mouth — small 'o' */
+.xiaocha-thinking .xiaocha-mouth-smile {
+  opacity: 0;
+}
+
+.xiaocha-thinking .xiaocha-mouth-open {
+  opacity: 1;
+  rx: 4;
+  ry: 3;
+  animation: xiaocha-think-mouth 2s ease-in-out infinite;
+}
+
+@keyframes xiaocha-think-mouth {
+  0%, 100% { ry: 3; }
+  50% { ry: 4; }
+}
+
+/* ── Speaking Animations ── */
+
+.xiaocha-speaking {
+  animation: xiaocha-speak-nod 1.5s ease-in-out infinite;
+}
+
+@keyframes xiaocha-speak-nod {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-3px) rotate(-1deg); }
+  75% { transform: translateY(-1px) rotate(1deg); }
+}
+
+/* Speaking mouth — open/close */
+.xiaocha-speaking .xiaocha-mouth-smile {
+  opacity: 0;
+}
+
+.xiaocha-speaking .xiaocha-mouth-open {
+  opacity: 1;
+  animation: xiaocha-talk 0.4s ease-in-out infinite alternate;
+}
+
+@keyframes xiaocha-talk {
+  0% { ry: 3; rx: 6; }
+  100% { ry: 7; rx: 8; }
+}
+
+/* Speaking blink slower */
+.xiaocha-speaking .xiaocha-blink-left,
+.xiaocha-speaking .xiaocha-blink-right {
+  animation: xiaocha-blink 6s ease-in-out infinite;
+}
+
+/* Speaking tails more active */
+.xiaocha-speaking .xiaocha-tail-left {
+  animation: xiaocha-tail-sway-left 2s ease-in-out infinite;
+  transform-origin: 35px 85px;
+}
+
+.xiaocha-speaking .xiaocha-tail-right {
+  animation: xiaocha-tail-sway-right 2s ease-in-out infinite 0.3s;
+  transform-origin: 165px 85px;
+}
+
+/* ── Chat Panel ── */
+
+.xiaocha-chat-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--background, #0a0a0a);
+  border-left: 1px solid var(--border, #262626);
+}
+
+.xiaocha-chat-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border, #262626);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.xiaocha-chat-header h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--foreground, #fafafa);
+}
+
+.xiaocha-chat-header .xiaocha-connection-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.xiaocha-chat-header .xiaocha-connection-dot.connected {
+  background: #4ade80;
+}
+
+.xiaocha-chat-header .xiaocha-connection-dot.disconnected {
+  background: #ef4444;
+}
+
+/* ── Messages ── */
+
+.xiaocha-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.xiaocha-message {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.xiaocha-message.user {
+  align-self: flex-end;
+  background: #2563eb;
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+.xiaocha-message.assistant {
+  align-self: flex-start;
+  background: var(--muted, #1a1a1a);
+  color: var(--foreground, #fafafa);
+  border-bottom-left-radius: 4px;
+}
+
+.xiaocha-message.assistant.streaming {
+  border-left: 2px solid #7ecb5a;
+}
+
+.xiaocha-message.system {
+  align-self: center;
+  background: transparent;
+  color: var(--muted-foreground, #737373);
+  font-size: 12px;
+  font-style: italic;
+  padding: 4px 10px;
+}
+
+/* ── Input Area ── */
+
+.xiaocha-input-area {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border, #262626);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.xiaocha-input-area input {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #262626);
+  background: var(--muted, #1a1a1a);
+  color: var(--foreground, #fafafa);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.xiaocha-input-area input:focus {
+  border-color: #7ecb5a;
+}
+
+.xiaocha-input-area input::placeholder {
+  color: var(--muted-foreground, #737373);
+}
+
+.xiaocha-send-btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #262626);
+  background: var(--muted, #1a1a1a);
+  color: var(--foreground, #fafafa);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+  white-space: nowrap;
+}
+
+.xiaocha-send-btn:hover:not(:disabled) {
+  background: rgba(126, 203, 90, 0.15);
+  border-color: #7ecb5a;
+}
+
+.xiaocha-send-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.xiaocha-volume-btn {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #262626);
+  background: var(--muted, #1a1a1a);
+  color: var(--foreground, #fafafa);
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+  line-height: 1;
+}
+
+.xiaocha-volume-btn:hover {
+  background: rgba(126, 203, 90, 0.15);
+}
+
+.xiaocha-volume-btn.muted {
+  color: #ef4444;
+}
+
+/* ── Welcome ── */
+
+.xiaocha-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 12px;
+  color: var(--muted-foreground, #737373);
+  text-align: center;
+  padding: 20px;
+}
+
+.xiaocha-welcome h3 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--foreground, #fafafa);
+  font-weight: 500;
+}
+
+.xiaocha-welcome p {
+  margin: 0;
+  font-size: 13px;
+  max-width: 280px;
+  line-height: 1.5;
+}
+
+/* ── Mobile ── */
+
+@media (max-width: 768px) {
+  .xiaocha-container {
+    flex-direction: column;
+  }
+
+  .xiaocha-avatar-panel {
+    flex: 0 0 35%;
+  }
+
+  .xiaocha-character {
+    width: 160px;
+    height: 220px;
+  }
+
+  .xiaocha-chat-panel {
+    border-left: none;
+    border-top: 1px solid var(--border, #262626);
+  }
+}

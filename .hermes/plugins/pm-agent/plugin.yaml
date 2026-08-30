@@ -1,0 +1,23 @@
+name: pm-agent
+version: "0.1.0"
+description: "PM Agent — DDW global progress aggregation + Feishu document reading"
+requires_env:
+  - FEISHU_APP_ID
+  - FEISHU_APP_SECRET
+provides_tools:
+  - pm_read_doc
+  - pm_read_sheet
+  - pm_read_bitable
+  - pm_read_wiki
+  - pm_calendar
+  - pm_calendar_create
+  - pm_calendar_rooms
+  - pm_calendar_freebusy
+  - pm_gmail_search
+  - pm_gmail_read
+  - pm_gmail_send
+  - pm_gmail_reply
+  - pm_global_progress
+  - pm_risk_scan
+provides_hooks:
+  - pre_llm_call

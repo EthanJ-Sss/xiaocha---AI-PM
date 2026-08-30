@@ -1,0 +1,14 @@
+{
+  "name": "xiaocha-avatar",
+  "label": "小茶",
+  "description": "Digital avatar for Xiaocha PM assistant with Live2D rendering and voice interaction",
+  "icon": "Heart",
+  "version": "0.1.0",
+  "tab": {
+    "path": "/avatar",
+    "position": "before:sessions"
+  },
+  "entry": "dist/index.js",
+  "css": "dist/styles.css",
+  "api": "api.py"
+}

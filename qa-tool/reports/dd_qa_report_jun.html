@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DayDream QA 测试范围报告 · 6.1-6.11</title>
+<style>
+  :root {
+    --bg: #fafaf7;
+    --paper: #ffffff;
+    --ink: #2a2a2a;
+    --ink-dim: #6b6b6b;
+    --tea: #7ba87b;
+    --tea-dark: #5a8a5a;
+    --tea-light: #e8f1e8;
+    --accent: #c89464;
+    --p0: #d94f4f;
+    --p0-bg: #fdecec;
+    --p1: #d9a14f;
+    --p1-bg: #fdf4e6;
+    --p2: #7ba87b;
+    --p2-bg: #ecf5ec;
+    --warn-bg: #fff8e1;
+    --warn-border: #f5c842;
+    --new-tag: #5a8a5a;
+    --fix-tag: #c0844a;
+    --border: #e8e6e0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #f0e8d8 0%, #d8e8d8 100%);
+    border-radius: 16px;
+    padding: 40px 36px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: "🍵";
+    position: absolute;
+    top: -20px;
+    right: -10px;
+    font-size: 140px;
+    opacity: 0.08;
+    transform: rotate(-15deg);
+  }
+  .header h1 {
+    margin: 0 0 8px 0;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+  }
+  .header .subtitle {
+    color: var(--ink-dim);
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+  .header-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+  .meta-card {
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(8px);
+    padding: 14px 18px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.4);
+  }
+  .meta-card .label {
+    font-size: 12px;
+    color: var(--ink-dim);
+    margin-bottom: 4px;
+    letter-spacing: 0.5px;
+  }
+  .meta-card .value {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  /* TOC */
+  .toc {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .toc h3 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    color: var(--ink-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .toc-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .toc-list a {
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 13.5px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    display: block;
+    transition: background 0.15s;
+  }
+  .toc-list a:hover {
+    background: var(--tea-light);
+    color: var(--tea-dark);
+  }
+  /* Priority section */
+  .priority {
+    margin-bottom: 36px;
+  }
+  .priority-banner {
+    padding: 14px 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    font-size: 18px;
+  }
+  .priority-banner.p0 { background: var(--p0-bg); color: var(--p0); border-left: 4px solid var(--p0); }
+  .priority-banner.p1 { background: var(--p1-bg); color: var(--p1); border-left: 4px solid var(--p1); }
+  .priority-banner.p2 { background: var(--p2-bg); color: var(--p2); border-left: 4px solid var(--p2); }
+  /* System card */
+  .system-card {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 16px;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .system-card:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    transform: translateY(-1px);
+  }
+  .system-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .system-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+    flex: 1;
+  }
+  .system-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .tag-commits { background: #e9eef5; color: #4a6b8a; }
+  .tag-owner { background: var(--tea-light); color: var(--tea-dark); }
+  .tag-new { background: #e6f4ea; color: var(--new-tag); }
+  .tag-fix { background: #faeeda; color: var(--fix-tag); }
+  .tag-warn { background: #fde2e2; color: var(--p0); }
+  .system-nature {
+    font-size: 13.5px;
+    color: var(--ink-dim);
+    margin-bottom: 14px;
+    padding: 8px 14px;
+    background: #f6f5f0;
+    border-radius: 6px;
+    border-left: 3px solid var(--accent);
+  }
+  .system-nature.danger {
+    border-left-color: var(--p0);
+    background: var(--p0-bg);
+    color: #8a3a3a;
+  }
+  .system-nature.good {
+    border-left-color: var(--tea);
+    background: var(--tea-light);
+    color: var(--tea-dark);
+  }
+  .section-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-dim);
+    margin: 16px 0 8px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  ul.feature-list, ul.test-list {
+    margin: 0;
+    padding-left: 20px;
+  }
+  ul.feature-list li, ul.test-list li {
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  ul.test-list li {
+    list-style: "🎯 ";
+    padding-left: 4px;
+  }
+  ul.feature-list li {
+    list-style: "✨ ";
+    padding-left: 4px;
+  }
+  ul.warn-list li {
+    list-style: "⚠️ ";
+    padding-left: 4px;
+    margin-bottom: 8px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  /* Hobby table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 13.5px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: #f6f5f0;
+    color: var(--ink-dim);
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  tr:last-child td { border-bottom: none; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-new { background: #e6f4ea; color: var(--new-tag); }
+  .badge-modify { background: #f5e6d8; color: var(--accent); }
+  .badge-fix { background: #faeeda; color: var(--fix-tag); }
+  /* Warning section */
+  .warning-box {
+    background: var(--warn-bg);
+    border-left: 4px solid var(--warn-border);
+    padding: 20px 24px;
+    border-radius: 8px;
+    margin: 32px 0;
+  }
+  .warning-box h2 {
+    margin: 0 0 12px 0;
+    font-size: 18px;
+    color: #8a6420;
+  }
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    color: var(--ink-dim);
+    font-size: 13px;
+  }
+  .footer .signature {
+    font-style: italic;
+    margin-top: 8px;
+    color: var(--tea-dark);
+  }
+  /* Anchor offset */
+  .priority { scroll-margin-top: 16px; }
+  /* Mobile */
+  @media (max-width: 640px) {
+    .container { padding: 16px 12px 60px; }
+    .header { padding: 24px 20px; }
+    .header h1 { font-size: 22px; }
+    .system-card { padding: 18px 18px; }
+    table { font-size: 12px; }
+    th, td { padding: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <h1>📋 DayDream QA 测试范围报告</h1>
+  <div class="subtitle">2026-06-01 ~ 2026-06-10 · 由 PM 小茶整理 🍵</div>
+  <div class="header-meta">
+    <div class="meta-card"><div class="label">版本周期</div><div class="value">6.1 → 6.11</div></div>
+    <div class="meta-card"><div class="label">提交总数</div><div class="value">540 CL</div></div>
+    <div class="meta-card"><div class="label">实质性提交</div><div class="value">477 CL</div></div>
+    <div class="meta-card"><div class="label">涉及系统</div><div class="value">20+ 模块</div></div>
+  </div>
+</div>
+
+<div class="toc">
+  <h3>📑 目录导航</h3>
+  <ul class="toc-list">
+    <li><a href="#p0">🔴 P0 优先级</a></li>
+    <li><a href="#sys1">1. AI 战斗编排 Authoring</a></li>
+    <li><a href="#sys2">2. 契约系统 Contract</a></li>
+    <li><a href="#sys3">3. Gym 疗养院 / Brew v9</a></li>
+    <li><a href="#sys4">4. 癖好系统 Hobby</a></li>
+    <li><a href="#sys5">5. 武器词条 Affix</a></li>
+    <li><a href="#p1">🟡 P1 优先级</a></li>
+    <li><a href="#sys6">6. 战斗 Buff 显示栏</a></li>
+    <li><a href="#sys7">7. 打工系统 / 工位</a></li>
+    <li><a href="#sys8">8. TTS / AI 解说包</a></li>
+    <li><a href="#sys9">9. 杯赛 / 棘冠</a></li>
+    <li><a href="#sys10">10. 灵魂树 / 设施升级</a></li>
+    <li><a href="#sys11">11. 技能 / 合作 / 共鸣</a></li>
+    <li><a href="#sys12">12. 黑市 / 砍价</a></li>
+    <li><a href="#sys13">13. 大厅 / 流派 / 神社</a></li>
+    <li><a href="#sys14">14. 结算 / Run / 探索</a></li>
+    <li><a href="#p2">🟢 P2 优先级</a></li>
+    <li><a href="#warn">⚠️ 高风险提醒</a></li>
+  </ul>
+</div>
+
+<!-- ========== P0 ========== -->
+<div class="priority" id="p0">
+  <div class="priority-banner p0">🔴 P0 优先级 · 必须深度回归测试</div>
+
+  <!-- System 1 -->
+  <div class="system-card" id="sys1">
+    <div class="system-header">
+      <h2 class="system-title">1. AI 战斗编排系统 Authoring (FT-021~028)</h2>
+      <div class="system-tags">
+        <span class="tag tag-commits">30 CL</span>
+        <span class="tag tag-owner">白帆</span>
+        <span class="tag tag-warn">影响极广</span>
+      </div>
+    </div>
+    <div class="system-nature danger"><strong>改动性质：</strong>底层框架级新增 + 多波热修复 · 涉及所有武器词条 / 技能 / Buff 释放路径</div>
+    <div class="section-label">✨ 新增功能</div>
+    <ul class="feature-list">
+      <li><code>ScaleByAttributeIDs</code> 属性缩放系统（PlayEffectOnce / PlayEffectDuration / SpawnBulletOnce / FilterTargetOnce）</li>
+      <li><code>OrbScaleRatio</code> 新属性 + ORB 武器 <strong>WideOrb / ThunderCloud</strong> 词条</li>
+      <li><strong>Rifle 近距霰弹</strong>词条样例落地</li>
+      <li>StaticValidator GATE1 新增 <strong>17 条语义校验规则码</strong></li>
+      <li><code>BulletSpawnCountExtra</code> 属性 + <code>SpreadAngleY</code> 多发散射</li>
+      <li>武器 BD 系统 V2 + Sequence 注释体系</li>
+    </ul>
+    <div class="section-label">🎯 重点测试项</div>
+    <ul class="test-list">
+      <li><strong>所有武器词条</strong>释放路径要回归一遍（底层 PlayEffect/SpawnBullet 改了 ScaleByAttributeIDs 计算）</li>
+      <li><strong>ORB 武器</strong>（圆球类）尺寸表现是否正确</li>
+      <li><strong>加特林</strong>特效（已换图）</li>
+      <li>FilterTargetOnce 的 Distance 相关技能（范围攻击/锁敌）</li>
+      <li>Bug 已修：SpawnBulletOnce 朝后镜像偏移、PlayEffect 在 ScaleByAttribute 接管时的尺寸异常</li>
+    </ul>
+  </div>
+
+  <!-- System 2 -->
+  <div class="system-card" id="sys2">
+    <div class="system-header">
+      <h2 class="system-title">2. 契约系统 Contract (FT-051~056)</h2>
+      <div class="system-tags">
+        <span class="tag tag-commits">21 CL</span>
+        <span class="tag tag-owner">向辰（代提 claude）</span>
+        <span class="tag tag-new">全新系统</span>
+      </div>
+    </div>
+    <div class="system-nature good"><strong>改动性质：</strong>✨ 全新系统首版上线 · 入口：大厅 UILobbyNew → 合约按钮</div>
+    <div class="section-label">✨ 新增功能</div>
+    <ul class="feature-list">
+      <li><strong>Contract Choice Effect System</strong>：4 种效果类型（Reward / Check / QuirkSwap / Battle）</li>
+      <li><strong>PreCheck Tier 5/10/3/2</strong> 检定流（Notice flow）</li>
+      <li><strong>冠军快照 ChampionSnapshot v1</strong>：战斗结束击杀监听 + 持久化</li>
+      <li><strong>雨中刀 S-01</strong> 剧本（ContractID=3001，含 N0/N1/N2/N3 + 4 种结局）</li>
+      <li><strong>通用转盘 UI v6</strong>（无边框 Modal + 20 段染色 RotateAround + Tier 图标 + 指针 Punch 动画）</li>
+      <li>角色多选 UI（UIContractCharacterSelect，复用战斗 UISelectCharacter）</li>
+      <li>WorkCheckResolver 接入 CheckSystem v7（支持多角色检定）</li>
+    </ul>
+    <div class="section-label">🎯 重点测试项</div>
+    <ul class="test-list">
+      <li>合约入口三种状态：进行中合约 Toast / 暂无可选合约 Toast / 有候选打开界面</li>
+      <li>4 种 Choice 效果是否都正确触发（奖励/检定/癖好替换/战斗）</li>
+      <li>检定转盘动画 + 结果弹出 + 确认流程</li>
+      <li>多角色检定（CharGuids[] 多角色加和）</li>
+      <li>冠军快照战斗结束后是否正确保存</li>
+      <li>雨中刀剧本 4 种结局 LocKey 是否正确触发</li>
+      <li>临时修复：UIRunSettlement V23 prefab/View 索引错位 NRE</li>
+    </ul>
+  </div>
+
+  <!-- System 3 -->
+  <div class="system-card" id="sys3">
+    <div class="system-header">
+      <h2 class="system-title">3. Gym 疗养院 / Brew v9 完整重构 (FT-007)</h2>
+      <div class="system-tags">
+        <span class="tag tag-commits">16 CL</span>
+        <span class="tag tag-owner">志翔</span>
+        <span class="tag tag-warn">整套重构</span>
+      </div>
+    </div>
+    <div class="system-nature danger"><strong>改动性质：</strong>⚠️ 整套系统重构（v8.2 → v9 → v9.1 → v9.4）老用例可能全废</div>
+    <div class="section-label">✨ 新增功能</div>
+    <ul class="feature-list">
+      <li><strong>4 种锅底</strong>：猛兽汤 / 飞禽汤 / 魔物汤 / 王冠汤（替代原 v8.2 烈火炼等）</li>
+      <li><strong>17 种独立产物</strong>（含药渣 Waste）</li>
+      <li><strong>检定级系统</strong>：火候 → CritFailure / Failure / Success / CritSuccess</li>
+      <li><strong>v9.1</strong>：自动生产 + Inventory UI + 角色气泡 + GOLD_PER_TICK</li>
+      <li><strong>v9.4</strong>：隐藏 BrewProgressView，yaoshui 全局重命名为 <code>naozhiwu</code>（脑汁物，10 LocKey × 8 语言）</li>
+      <li>同类减伤按来源乘法叠加：Growth / RunEntry / Sanatorium / DefenseState / Buff 不再线性加法</li>
+    </ul>
+    <div class="section-label">🎯 重点测试项</div>
+    <ul class="test-list">
+      <li>4 个新锅底分别能否进入酿造</li>
+      <li>17 种产物 + 药渣是否都正确产出</li>
+      <li>火候判定四档（暴失败/失败/成功/暴成功）</li>
+      <li>自动生产是否到 GOLD_PER_TICK 周期正确产出</li>
+      <li><strong>重要：</strong>所有出现「脑汁物」字样的 UI 文案是否全部替换（不能再有 yaoshui 残留），<strong>8 种语言</strong>都要看</li>
+      <li><strong>重要：</strong>物理/魔法/通用减伤叠加值（容易快速接近无敌）</li>
+      <li>Cure 面板负面癖好描述不能超框（中文 + 英文）</li>
+    </ul>
+  </div>
+
+  <!-- System 4 -->
+  <div class="system-card" id="sys4">
+    <div class="system-header">
+      <h2 class="system-title">4. 癖好系统 (FT-008)</h2>
+      <div class="system-tags">
+        <span class="tag tag-commits">22 CL</span>
+        <span class="tag tag-owner">杭杰</span>
+        <span class="tag tag-new">6 新癖好</span>
+      </div>
+    </div>
+    <div class="system-nature"><strong>改动性质：</strong>6 个新癖好上线 + 多个老癖好效果改造</div>
+    <div class="section-label">✨ 新增/改造癖好清单</div>
+    <table>
+      <thead><tr><th>HobbyID</th><th>名称</th><th>类型</th><th>效果</th></tr></thead>
+      <tbody>
+        <tr><td><code>90002</code></td><td>疾风之足</td><td><span class="badge badge-modify">改造</span></td><td>累计走 6000 单位 → QuickStepBoost → 下次命中追加 40 伤</td></tr>
+        <tr><td><code>90004</code></td><td>铁壁</td><td><span class="badge badge-modify">改造</span></td><td>累计受伤 5 次 → 周围范围反击 50 伤</td></tr>
+        <tr><td><code>90045</code></td><td>碎冰</td><td><span class="badge badge-new">新增</span></td><td>命中冻结敌人移除 Freeze + 追加 60 伤 + 强制 FreezeBreak</td></tr>
+        <tr><td><code>90046</code></td><td>充能窃取</td><td><span class="badge badge-new">新增</span></td><td>触发 ShadowMain 时挂 SelfRecover：10s 内每秒 +5000 能量</td></tr>
+        <tr><td><code>90047</code></td><td>召唤统帅</td><td><span class="badge badge-new">新增</span></td><td>召唤类技能（30009/30010/通用召唤）友军 MaxHP+100%</td></tr>
+        <tr><td><code>90048</code></td><td>陷阱标记</td><td><span class="badge badge-new">新增</span></td><td>3s 内二次踩陷阱追加 50 伤</td></tr>
+        <tr><td><code>90050</code></td><td>Veteran's Scar</td><td><span class="badge badge-fix">修复</span></td><td>icon 显示错误</td></tr>
+      </tbody>
+    </table>
+    <div class="section-label">🎯 重点测试项</div>
+    <ul class="test-list">
+      <li>6 个癖好效果生效逻辑 + UI 描述（中英 8 语言 LocKey）</li>
+      <li>召唤统帅：召唤物本身不能被加 Buff（要排除自己）</li>
+      <li>充能窃取与 ShadowMain 触发链路（10s 倒计时）</li>
+      <li>陷阱标记：3 类陷阱（时空陷阱/陷阱/毒瓶陷阱）覆盖</li>
+      <li>寒冰风暴：减速累计 3 层后触发真冰冻（SlowdownBuff StackLimit 0→3）</li>
+      <li>修复：双特性角色结算界面只显示一个特性 icon</li>
+    </ul>
+  </div>
+
+  <!-- System 5 -->
+  <div class="system-card" id="sys5">
+    <div class="system-header">
+      <h2 class="system-title">5. 武器词条 Affix 大批量</h2>
+      <div class="system-tags">
+        <span class="tag tag-commits">15 CL</span>
+        <span class="tag tag-owner">午阳 + 思聪</span>
+      </div>
+    </div>
+    <div class="section-label">✨ 新增词条清单</div>
+    <table>
+      <thead><tr><th>武器</th><th>词条</th><th>提交人</th></tr></thead>
+      <tbody>
+        <tr><td>巨剑</td><td>蓄势反压、守势巨剑、蓄势重击</td><td>午阳</td></tr>
+        <tr><td>法杖</td><td>扇形散射</td><td>午阳</td></tr>
+        <tr><td>匕首</td><td>毒刃（+毒伤概率调整）</td><td>午阳</td></tr>
+        <tr><td>双刀</td><td>减伤词条、900211、900212</td><td>午阳</td></tr>
+        <tr><td>通用</td><td>Glass Cannon、Curse Mark Conduit</td><td>午阳</td></tr>
+        <tr><td>长柄枪</td><td>尖压制（调整）</td><td>思聪</td></tr>
+        <tr><td>系统</td><td>武器机制词条系统 FT-009 初版</td><td>思聪</td></tr>
+      </tbody>
+    </table>
+    <div class="section-label">🎯 重点测试项</div>
+    <ul class="test-list">
+      <li>8 个新词条触发条件 + 数值</li>
+      <li>武器词条系统初版（机制化改造）</li>
+      <li>Debug 菜单新增武器词条测试工具是否正常</li>
+      <li>UIWeaponInventory AffixGroup Tips 显示</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ========== P1 ========== -->
+<div class="priority" id="p1">
+  <div class="priority-banner p1">🟡 P1 优先级 · 重点回归</div>
+
+  <div class="system-card" id="sys6">
+    <div class="system-header">
+      <h2 class="system-title">6. 战斗 Buff 显示栏 (FT-009)</h2>
+      <div class="system-tags"><span class="tag tag-commits">10 CL</span><span class="tag tag-owner">杭杰</span></div>
+    </div>
+    <div class="section-label">✨ 新增功能</div>
+    <ul class="feature-list">
+      <li>头顶 Buff 栏 UI（UIHudCombatOverview）</li>
+      <li>BuffDisplayConfig.csv 注册表（24 行 + 58 个 UI_BUFF_* LocKey）</li>
+      <li>战斗最后 10 秒渐损血 ShowBuff（每秒扣 0.1% MaxHP 真实伤害）</li>
+    </ul>
+    <div class="section-label">🎯 重点测试项</div>
+    <ul class="test-list">
+      <li>tooltip 首次显示尺寸（已修复两版）</li>
+      <li>剩余时间 &lt;1s 显示 0.x 精度（不再卡 1s）</li>
+      <li>buff 显示优先级（buff 自配优先，技能兜底）</li>
+      <li>同 buff_res 去重（寒冰风暴 IceStorm 嵌套技能）</li>
+      <li>战斗最后 10s 渐损血是否触发</li>
+      <li><strong>路径变更：</strong>BuffDisplayConfig.csv 从 Config/Buff/ 移到 Config/ 根</li>
+    </ul>
+  </div>
+
+  <div class="system-card" id="sys7">
+    <div class="system-header">
+      <h2 class="system-title">7. 打工系统 / 工位 (FT-004/005)</h2>
+      <div class="system-tags"><span class="tag tag-commits">7 CL</span><span class="tag tag-owner">鹤少</span></div>
+    </div>
+    <div class="section-label">✨ 新增功能</div>
+    <ul class="feature-list">
+      <li><strong>多工作并行</strong> + UI 全部重做</li>
+      <li><strong>属性检定改版</strong>（FT-004）</li>
+      <li>制作金钱动画 + 工作进度条</li>
+      <li>workstatus 文本变黄</li>
+    </ul>
+    <div class="section-label">🎯 重点测试项</div>
+    <ul class="test-list">
+      <li>多个工作同时分配</li>
+      <li>属性检定新公式（详细对比前版）</li>
+      <li>工位悬停描边挂载到 Root 节点（避免错位）</li>
+      <li>已修复：Run 大厅拖角色等到杯赛弹窗后松手错误打开工位 UI</li>
+    </ul>
+  </div>
+
+  <div class="system-card" id="sys8">
+    <div class="system-header">
+      <h2 class="system-title">8. TTS / AI 解说包</h2>
+      <div class="system-tags"><span class="tag tag-commits">14 CL</span><span class="tag tag-owner">志翔 + 白帆</span></div>
+    </div>
+    <div class="system-nature"><strong>改动性质：</strong>CDN 资源外置 + 文案重做</div>
+    <div class="section-label">✨ 核心改动</div>
+    <ul class="feature-list">
+      <li>TTS 资源（GPT-SoVITS runtime + 模型 <strong>5.57 GB</strong>）走<strong>华为云 OBS CDN 手动下载</strong>，不进 Steam 主包</li>
+      <li>主包默认 <strong>MOSS-TTS-Nano（846 MB）</strong></li>
+      <li>文案从「高保真版/标准版」简化为「<strong>AI TTS 解说包</strong>」</li>
+      <li>MOSS Python onnxruntime DLL 修复（与 SherpaOnnx 冲突）</li>
+    </ul>
+    <div class="section-label">🎯 重点测试项</div>
+    <ul class="test-list">
+      <li>全新装机：默认 MOSS-TTS-Nano 是否能正常解说</li>
+      <li>CDN 下载 5.57 GB 高保真包流程（网络中断、续传）</li>
+      <li>HF-018 注解括号剥离（解说不能念出括号内容）</li>
+      <li>HF-019 英文解说不能漏中文</li>
+      <li>HF-020 MOSS HttpClient 连接失败恢复</li>
+      <li>TTS 未开启 / 资源缺失时顶部字幕仍能显示</li>
+      <li>Settings + Dialog 文案统一性</li>
+    </ul>
+  </div>
+
+  <div class="system-card" id="sys9">
+    <div class="system-header">
+      <h2 class="system-title">9. 杯赛 / 棘冠 / Cup 系统</h2>
+      <div class="system-tags"><span class="tag tag-commits">11 CL</span><span class="tag tag-owner">志翔（多人）</span><span class="tag tag-fix">修复密集</span></div>
+    </div>
+    <div class="section-label">🔧 修复密集区</div>
+    <ul class="feature-list">
+      <li>17 处杯赛 Run 词条 CSV 数值与中文文案脱节（34 个 subagent 并行审计修了 P0）</li>
+      <li><strong>3804 棘冠</strong>（荆冠）反伤在普通副本未生效（4 处叠加缺陷）</li>
+      <li><strong>4501 训导</strong>词条免费训练报"金币不足"</li>
+      <li><strong>4401 静养</strong>词条 pml -500→-250（与 desc 对齐）</li>
+      <li>杯赛三选一属性加成同步到大厅 UI（+2 没生效）</li>
+      <li>杯赛失败后角色泡汤/工作状态残留（Bug 151/152/153）</li>
+      <li>删除 11 个人体/政治敏感预设对手</li>
+    </ul>
+    <div class="section-label">🎯 重点测试项</div>
+    <ul class="test-list">
+      <li>杯赛全部 <strong>17+ Run 词条</strong>数值与 UI 文案一致性（强烈建议表格比对）</li>
+      <li>3804 棘冠在普通副本 + 杯赛副本都触发</li>
+      <li>4501 训导折扣在训练副本生效</li>
+      <li>4401 静养在疗养院生效</li>
+      <li>杯赛三选一所有属性加成同步显示到大厅</li>
+      <li>杯赛失败后泡汤/工作角色状态清理</li>
+      <li>OpponentPoolConfig 是否还有不当对手残留</li>
+    </ul>
+  </div>
+
+  <div class="system-card" id="sys10">
+    <div class="system-header">
+      <h2 class="system-title">10. 灵魂树 / 设施升级</h2>
+      <div class="system-tags"><span class="tag tag-commits">7 CL</span><span class="tag tag-owner">志翔</span><span class="tag tag-warn">数据漏洞</span></div>
+    </div>
+    <div class="section-label">🔧 修复密集区（多个数据漏洞）</div>
+    <ul class="feature-list">
+      <li>⚠️ <strong>灵魂树洗点无限刷金币漏洞</strong>：GLOBAL_B1（NODE_START_GOLD）解锁立刻 +200 金币 + 洗点时未扣回</li>
+      <li>EXP_E1~E4 槽位扩展节点退 Run 重进丢失（3 层根因）</li>
+      <li>SoulPointCache 退出重进归零</li>
+      <li>设施升级界面右上角千分位逗号显示问题</li>
+      <li>设施升级 reset 后 SaveModule 残留 unlocked 节点</li>
+    </ul>
+    <div class="section-label">🎯 重点测试项</div>
+    <ul class="test-list">
+      <li><strong>重点：灵魂树洗点不能刷金币</strong></li>
+      <li>EXP_E1~E4 多次购买（MaxPurchaseCount=3）后退 Run 重进保留</li>
+      <li>SoulPoint 跨场景持久化</li>
+      <li>reset 后无脏数据残留</li>
+    </ul>
+  </div>
+
+  <div class="system-card" id="sys11">
+    <div class="system-header">
+      <h2 class="system-title">11. 技能系统 / 合作技能 / 共鸣</h2>
+      <div class="system-tags"><span class="tag tag-commits">10 CL</span><span class="tag tag-owner">思聪</span></div>
+    </div>
+    <div class="section-label">🔧 改动密集</div>
+    <ul class="feature-list">
+      <li>partner sequence skill 走 SkillState 释放（清理 legacy Cast 分支）</li>
+      <li><strong>900203 双向剑气</strong>按 Knife 三段普攻分级触发 + 方向 + 自伤保护</li>
+      <li>ResonanceSkillManager.DeepCopySequenceConfig 序列化修复</li>
+      <li>Skill Trace 音效 Action 记录 + 中断 verdict</li>
+      <li>Partner skill test battle HUD</li>
+    </ul>
+    <div class="section-label">🎯 重点测试项</div>
+    <ul class="test-list">
+      <li>共鸣技能复制（DeepCopy）所有字段完整</li>
+      <li>900203 双向剑气：Knife 三段普攻 + 朝向正确 + 不自伤</li>
+      <li>合作方技能测试热键（Q + 1-4）+ 槽位（Skill2-5）</li>
+    </ul>
+  </div>
+
+  <div class="system-card" id="sys12">
+    <div class="system-header">
+      <h2 class="system-title">12. 黑市 / 商人砍价</h2>
+      <div class="system-tags"><span class="tag tag-commits">5 CL</span><span class="tag tag-owner">鹤少</span></div>
+    </div>
+    <div class="section-label">✨ 核心调整</div>
+    <ul class="feature-list">
+      <li>haggle 轮次 <strong>4 → 5 轮</strong></li>
+      <li>MinDiscount 700 → <strong>630</strong>（更深折扣）</li>
+      <li>MoodMaxDiscount 80 → <strong>120</strong>（Mood 影响翻倍）</li>
+      <li>MoodOfferPenalty 60 → 50</li>
+      <li><strong>报价识别从 LLM 移到代码端</strong>（regex + 关键词），输入纯数字/砍价短语 bypass LLM</li>
+      <li>商人 prompt 砍催买基调，允许闲聊</li>
+    </ul>
+    <div class="section-label">🎯 重点测试项</div>
+    <ul class="test-list">
+      <li>5 轮完整砍价流程</li>
+      <li>满 Mood 51% 深度折扣（R5）</li>
+      <li>50% 边界跌幅（30→25）</li>
+      <li>输入"500"、"500 金"、"便宜点"是否走预制话术</li>
+      <li>商人闲聊 + 报价识别区分</li>
+      <li>1 gold spam 从 500 mood 锁定需 10 次（之前 8 次）</li>
+    </ul>
+  </div>
+
+  <div class="system-card" id="sys13">
+    <div class="system-header">
+      <h2 class="system-title">13. 大厅 / 流派 / 神社</h2>
+      <div class="system-tags"><span class="tag tag-commits">8 CL</span><span class="tag tag-owner">煜冬</span></div>
+    </div>
+    <div class="section-label">✨ 新增功能</div>
+    <ul class="feature-list">
+      <li><strong>FT-019 大厅悬浮提示</strong>（功能入口 + UI 穿透修复）</li>
+      <li><strong>FT-018 狩将神社</strong>伪随机刷新 + 流派倾向度加权 + compound 收尾</li>
+      <li><strong>FT-016</strong> Capture 100% + Transfer 15%（概率文字颜色匹配 tag）</li>
+      <li>TD 流派配置重构</li>
+    </ul>
+    <div class="section-label">🎯 重点测试项</div>
+    <ul class="test-list">
+      <li>大厅每个入口悬浮提示是否正常 + 不穿透</li>
+      <li>狩将神社刷新是否按流派倾向加权</li>
+      <li>capture/transfer 概率值</li>
+      <li>GM hobby debug button（正负癖好都支持）</li>
+    </ul>
+  </div>
+
+  <div class="system-card" id="sys14">
+    <div class="system-header">
+      <h2 class="system-title">14. 结算 / Run / 探索</h2>
+      <div class="system-tags"><span class="tag tag-commits">6 CL</span><span class="tag tag-owner">向辰 + 午阳</span></div>
+    </div>
+    <div class="section-label">✨ 改动</div>
+    <ul class="feature-list">
+      <li>UIRunSettlement V23 回滚 + 改造探索</li>
+      <li>Potion Select UI 新增<strong>「Enter Battle（跳过 potion）」</strong>按钮，挑战必须选 potion</li>
+      <li>Phase2 Phase1 按钮直接返回 Run 外</li>
+      <li>双特性角色只显示一个特性 icon（已修）</li>
+    </ul>
+    <div class="section-label">🎯 重点测试项</div>
+    <ul class="test-list">
+      <li>Potion 选择跳过按钮 + 挑战模式强制选择</li>
+      <li>V23 prefab 回滚后所有按钮（按名字找）+ 跳过 ShowPhase1 流程</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ========== P2 ========== -->
+<div class="priority" id="p2">
+  <div class="priority-banner p2">🟢 P2 优先级 · 顺带回归</div>
+
+  <div class="system-card">
+    <h3 style="margin-top:0">15. AI / 敌人 / AutoSquad</h3>
+    <ul class="feature-list">
+      <li>主战死亡后残留伤害继续致死（已修）</li>
+      <li>Boss 预告 talent 失效（已修，切到 TournamentScheduleConfig MatchDay）</li>
+      <li>事件 Boss icon 与角色形象不一致（已修）</li>
+      <li>ImgBossIcon 存档加载后到换天才显示（已修）</li>
+    </ul>
+  </div>
+
+  <div class="system-card">
+    <h3 style="margin-top:0">16. 监狱副本 / 俘虏</h3>
+    <ul class="feature-list">
+      <li>地牢吞噬动画期间不刷新俘虏列表 + 分解返还配置</li>
+      <li>UIPrisonerDungeon scroll 不能拖（ScrollRect.m_Content null）</li>
+      <li>UISkillSelect AI 技能名乱码</li>
+    </ul>
+  </div>
+
+  <div class="system-card">
+    <h3 style="margin-top:0">17. 赌场 Casino</h3>
+    <ul class="feature-list">
+      <li>duration bet（OptionType=3）判定边界保护 + 实时围观点亮</li>
+      <li>UIPrisonerDungeon 和 UICasinoBet 添加右上金币显示</li>
+      <li>赌场战斗返回大厅 Spine Body/Head 贴图丢失（已修）</li>
+    </ul>
+  </div>
+
+  <div class="system-card">
+    <h3 style="margin-top:0">18. Steam / 发布</h3>
+    <ul class="feature-list">
+      <li>macOS Demo Depot ID 修正（4521591 → <strong>4521592</strong>）</li>
+      <li>Win + macOS 合并构建脚本</li>
+      <li>Steam 添加愿望单点击无响应（已修）</li>
+    </ul>
+  </div>
+
+  <div class="system-card">
+    <h3 style="margin-top:0">19. Debug / GM 工具</h3>
+    <ul class="feature-list">
+      <li>DebugMenu 角色转为俘虏</li>
+      <li>MetaTime 倍速 N 倍覆盖（默认 10）</li>
+      <li>IP 资源角色导入入口</li>
+      <li>大厅三流派满配调试角色按钮（极致回血/移速火球/极致射速）</li>
+    </ul>
+  </div>
+
+  <div class="system-card">
+    <h3 style="margin-top:0">20. 突破石 / 武器突破 <span class="tag tag-new" style="margin-left:8px">全新系统</span></h3>
+    <ul class="feature-list">
+      <li>BreakstoneConfig.csv 新表</li>
+      <li>EItemType.Breakstone 新道具类型</li>
+      <li>BreakstoneInventoryManager / SaveModule</li>
+      <li>WeaponPropertyTemplate.csv 接入突破消耗</li>
+      <li><strong>小茶提醒：</strong>这个还很新 6.10 才落地 重点回归 ⚠️</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ========== Warning ========== -->
+<div class="warning-box" id="warn">
+  <h2>⚠️ 小茶特别提醒（高风险点）</h2>
+  <ul class="warn-list">
+    <li><strong>AI Battle Authoring 底层改动</strong>会影响<strong>所有武器和技能</strong>的释放路径，建议优先回归一遍主流武器</li>
+    <li><strong>Gym 疗养院 v9</strong> 是完全重做，老用例可能全废</li>
+    <li><strong>灵魂树洗点刷金币漏洞</strong>已修但要重点验证</li>
+    <li><strong>杯赛 17 处词条数值</strong> 已批量修，建议列表对比</li>
+    <li><strong>TTS CDN 下载</strong> 全新流程，网络异常场景要覆盖</li>
+    <li><strong>契约系统</strong>是全新系统，没有历史回归基准，需要建新用例</li>
+    <li><strong>同类减伤乘法叠加</strong>改了根公式，<strong>所有减伤来源叠加</strong>都要测</li>
+  </ul>
+</div>
+
+<div class="footer">
+  <div>📅 数据更新时间：2026-06-11 10:43</div>
+  <div class="signature">嗯... 这一周改的真的好多哦 QA 同学辛苦啦 有不清楚的随时来问小茶~ 🍵</div>
+</div>
+
+</div>
+</body>
+</html>
